@@ -1,0 +1,1970 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHEM-DERMA INSIGHT: 화장품 성분 화학 분석기</title>
+    <!-- Google Fonts: Outfit (Sans), Fira Code (Mono) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Tesseract.js OCR Library -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+    <style>
+        /* Modern CSS Reset & Variable Definitions */
+        :root {
+            --bg-color: #050914;
+            --panel-bg: rgba(13, 23, 42, 0.55);
+            --panel-border: rgba(255, 255, 255, 0.07);
+            --panel-border-hover: rgba(5, 255, 208, 0.3);
+            
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            
+            --neon-emerald: #05ffd0;
+            --neon-purple: #b100ff;
+            --neon-blue: #00e5ff;
+            --neon-pink: #ff007f;
+            --danger-red: #ff3b30;
+            
+            --emerald-glow: 0 0 15px rgba(5, 255, 208, 0.35);
+            --purple-glow: 0 0 15px rgba(177, 0, 255, 0.35);
+            --blue-glow: 0 0 15px rgba(0, 229, 255, 0.35);
+            --glass-shadow: 0 10px 40px 0 rgba(0, 0, 0, 0.5);
+            
+            --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --font-mono: 'Fira Code', ui-monospace, SFMono-Regular, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(177, 0, 255, 0.06) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(5, 255, 208, 0.06) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(0, 229, 255, 0.04) 0%, transparent 60%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            min-height: 100vh;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Layout Container */
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2.5rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        /* Header Styles */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .logo-area h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            background: linear-gradient(135deg, var(--neon-blue) 0%, var(--neon-emerald) 50%, var(--neon-purple) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-shadow: 0 0 30px rgba(5, 255, 208, 0.15);
+        }
+
+        .logo-area p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-top: 0.25rem;
+            font-weight: 300;
+            letter-spacing: 0.5px;
+        }
+
+        .header-meta {
+            text-align: right;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .header-meta span {
+            color: var(--neon-emerald);
+            text-shadow: var(--emerald-glow);
+        }
+
+        /* Main Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 1.2fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Glassmorphism Panel base */
+        .glass-panel {
+            background: var(--panel-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--panel-border);
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: var(--glass-shadow);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: transparent;
+            transition: background-color 0.3s ease;
+        }
+
+        .glass-panel:hover {
+            border-color: var(--panel-border-hover);
+            box-shadow: 0 15px 45px 0 rgba(5, 255, 208, 0.05), var(--glass-shadow);
+            transform: translateY(-2px);
+        }
+
+        .panel-input::before {
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-emerald));
+        }
+
+        .panel-output::before {
+            background: linear-gradient(90deg, var(--neon-emerald), var(--neon-purple));
+        }
+
+        /* Panel Headers */
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 1rem;
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .panel-title i {
+            color: var(--neon-blue);
+        }
+
+        .panel-title.output-title i {
+            color: var(--neon-purple);
+        }
+
+        /* Upload & Camera Zone */
+        .scanner-zone {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        /* Custom Drag & Drop Box */
+        .dropzone {
+            border: 2px dashed rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            padding: 3rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            background: rgba(8, 14, 28, 0.4);
+        }
+
+        .dropzone:hover, .dropzone.dragover {
+            border-color: var(--neon-emerald);
+            background: rgba(5, 255, 208, 0.03);
+            box-shadow: inset 0 0 20px rgba(5, 255, 208, 0.05);
+        }
+
+        .dropzone i {
+            color: var(--text-secondary);
+            font-size: 2.5rem;
+            transition: transform 0.3s ease;
+        }
+
+        .dropzone:hover i {
+            transform: translateY(-5px);
+            color: var(--neon-emerald);
+        }
+
+        .dropzone-text h4 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .dropzone-text p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Camera Controls & Stream View */
+        .camera-container {
+            display: none;
+            flex-direction: column;
+            gap: 1rem;
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        #webcam {
+            width: 100%;
+            height: auto;
+            max-height: 320px;
+            object-fit: cover;
+            border-radius: 16px;
+            background: #000;
+            transform: scaleX(-1); /* Mirror view */
+        }
+
+        .camera-overlay {
+            position: absolute;
+            inset: 0;
+            border: 2px solid var(--neon-blue);
+            margin: 20px;
+            border-radius: 8px;
+            pointer-events: none;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.4);
+            opacity: 0.7;
+        }
+
+        /* Scanning laser line animation */
+        .scan-line {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--neon-blue), transparent);
+            box-shadow: 0 0 10px var(--neon-blue);
+            animation: scan 2s linear infinite;
+            display: none;
+            z-index: 10;
+        }
+
+        @keyframes scan {
+            0% { top: 0%; }
+            50% { top: 100%; }
+            100% { top: 0%; }
+        }
+
+        .camera-btn-group {
+            display: flex;
+            gap: 0.75rem;
+            width: 100%;
+        }
+
+        .btn {
+            background: rgba(15, 27, 49, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            padding: 0.85rem 1.5rem;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: all 0.25s ease;
+            font-family: var(--font-sans);
+        }
+
+        .btn:hover {
+            background: rgba(25, 43, 76, 0.9);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--neon-blue), var(--neon-emerald));
+            border: none;
+            color: #04080f;
+            box-shadow: var(--blue-glow);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #00b8d4, #00e676);
+            transform: translateY(-1px);
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.5);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--neon-purple);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(177, 0, 255, 0.1);
+            box-shadow: var(--purple-glow);
+        }
+
+        .btn-danger {
+            background: var(--danger-red);
+            border: none;
+        }
+
+        .btn-danger:hover {
+            background: #e0241b;
+        }
+
+        .btn-full {
+            width: 100%;
+        }
+
+        /* Preview Area */
+        .preview-container {
+            display: none;
+            position: relative;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        #preview-img {
+            width: 100%;
+            height: auto;
+            max-height: 280px;
+            object-fit: contain;
+            background: rgba(0, 0, 0, 0.5);
+            display: block;
+        }
+
+        .preview-remove {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--text-primary);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .preview-remove:hover {
+            background: var(--danger-red);
+            color: white;
+        }
+
+        /* Preset Presets Selection */
+        .presets-section {
+            margin-top: 0.5rem;
+        }
+
+        .presets-title {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .presets-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+
+        @media (max-width: 480px) {
+            .presets-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .preset-card {
+            background: rgba(15, 27, 49, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+        }
+
+        .preset-card:hover {
+            background: rgba(25, 43, 76, 0.5);
+            border-color: rgba(255, 255, 255, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .preset-card.active {
+            border-color: var(--neon-emerald);
+            background: rgba(5, 255, 208, 0.05);
+            box-shadow: 0 0 10px rgba(5, 255, 208, 0.1);
+        }
+
+        .preset-card h5 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .preset-card p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.1rem;
+        }
+
+        /* Interactive Text Input Option */
+        .text-input-section {
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 1.25rem;
+            margin-top: 0.5rem;
+        }
+
+        .text-input-section summary {
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            outline: none;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: color 0.2s;
+        }
+
+        .text-input-section summary:hover {
+            color: var(--neon-blue);
+        }
+
+        .textarea-container {
+            margin-top: 0.75rem;
+        }
+
+        .textarea-custom {
+            width: 100%;
+            height: 100px;
+            background: rgba(8, 14, 28, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 0.85rem;
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+            resize: none;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .textarea-custom:focus {
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.1);
+        }
+
+        /* Real-time OCR Terminal Console */
+        .terminal-console {
+            background: rgba(5, 10, 20, 0.95);
+            border: 1px solid rgba(0, 229, 255, 0.15);
+            border-radius: 16px;
+            padding: 1.25rem;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: #a5f3fc;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            max-height: 180px;
+            overflow-y: auto;
+            box-shadow: inset 0 0 20px rgba(0, 229, 255, 0.05);
+        }
+
+        .terminal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(0, 229, 255, 0.1);
+            padding-bottom: 0.5rem;
+            margin-bottom: 0.25rem;
+            color: var(--neon-blue);
+            font-weight: 600;
+        }
+
+        .terminal-log {
+            line-height: 1.4;
+            word-break: break-all;
+        }
+
+        .terminal-log.system {
+            color: var(--text-muted);
+        }
+
+        .terminal-log.progress {
+            color: var(--neon-emerald);
+        }
+
+        .terminal-log.success {
+            color: var(--neon-blue);
+            font-weight: 600;
+        }
+
+        .terminal-log.warning {
+            color: var(--neon-pink);
+        }
+
+        /* Loading / Progress Ring Overlay */
+        .ocr-progress-ring {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 1rem;
+            background: rgba(5, 9, 20, 0.85);
+            border-radius: 16px;
+            padding: 2.5rem;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .spinner-ring {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(0, 229, 255, 0.1);
+            border-top: 4px solid var(--neon-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            box-shadow: var(--blue-glow);
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Right Panel: Analysis Report Area */
+        .placeholder-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem;
+            min-height: 500px;
+            text-align: center;
+            color: var(--text-secondary);
+        }
+
+        .placeholder-icon {
+            font-size: 4rem;
+            color: var(--text-muted);
+            animation: pulse-glow 2.5s infinite ease-in-out;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { transform: scale(1); opacity: 0.4; }
+            50% { transform: scale(1.05); opacity: 0.8; color: var(--neon-purple); }
+        }
+
+        .placeholder-container h3 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .placeholder-container p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            max-width: 320px;
+        }
+
+        /* Analysis Report Display (Hidden initially) */
+        .report-container {
+            display: none;
+            flex-direction: column;
+            gap: 2rem;
+            animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .report-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            border-left: 3px solid var(--neon-emerald);
+            padding-left: 0.75rem;
+        }
+
+        .section-title.purple {
+            border-color: var(--neon-purple);
+        }
+
+        .section-title.blue {
+            border-color: var(--neon-blue);
+        }
+
+        /* 0. OCR Result Badges */
+        .ingredient-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            background: rgba(10, 18, 30, 0.3);
+            padding: 1.25rem;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+        }
+
+        .ing-tag {
+            background: rgba(15, 27, 49, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 30px;
+            padding: 0.4rem 0.85rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: all 0.2s;
+        }
+
+        .ing-tag.detected {
+            border-color: rgba(5, 255, 208, 0.3);
+            background: rgba(5, 255, 208, 0.05);
+            color: var(--neon-emerald);
+            box-shadow: 0 0 8px rgba(5, 255, 208, 0.05);
+        }
+
+        .ing-tag .correction-info {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-decoration: line-through;
+            opacity: 0.8;
+        }
+
+        /* 1. Core Molecular Cards */
+        .chemical-cards-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+        }
+
+        .chem-card {
+            background: rgba(10, 20, 38, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.3s;
+        }
+
+        .chem-card:hover {
+            border-color: rgba(177, 0, 255, 0.25);
+        }
+
+        .chem-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .chem-name {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .chem-formula {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: var(--neon-purple);
+            background: rgba(177, 0, 255, 0.08);
+            border: 1px solid rgba(177, 0, 255, 0.15);
+            padding: 0.2rem 0.6rem;
+            border-radius: 6px;
+            font-weight: 600;
+        }
+
+        .chem-badges {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .chem-badge {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .chem-badge.humectant {
+            background: rgba(0, 229, 255, 0.1);
+            color: var(--neon-blue);
+            border: 1px solid rgba(0, 229, 255, 0.2);
+        }
+
+        .chem-badge.occlusive {
+            background: rgba(5, 255, 208, 0.1);
+            color: var(--neon-emerald);
+            border: 1px solid rgba(5, 255, 208, 0.2);
+        }
+
+        .chem-badge.lipophilic {
+            background: rgba(255, 0, 127, 0.1);
+            color: var(--neon-pink);
+            border: 1px solid rgba(255, 0, 127, 0.2);
+        }
+
+        .chem-badge.antibacterial {
+            background: rgba(255, 179, 0, 0.1);
+            color: #ffb300;
+            border: 1px solid rgba(255, 179, 0, 0.2);
+        }
+
+        .chem-structure {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-family: var(--font-mono);
+            border-left: 2px solid rgba(255, 255, 255, 0.15);
+            padding-left: 0.75rem;
+            margin: 0.25rem 0;
+        }
+
+        .chem-mech {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* 2. Skin Type Suitability meters */
+        .suitability-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 600px) {
+            .suitability-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .suit-card {
+            background: rgba(10, 18, 30, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 20px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .suit-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .suit-type {
+            font-weight: 700;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .suit-badge {
+            font-weight: 800;
+            font-size: 0.95rem;
+            padding: 0.3rem 0.85rem;
+            border-radius: 30px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .suit-badge.high {
+            background: rgba(5, 255, 208, 0.1);
+            color: var(--neon-emerald);
+            border: 1px solid rgba(5, 255, 208, 0.25);
+            box-shadow: 0 0 10px rgba(5, 255, 208, 0.05);
+        }
+
+        .suit-badge.medium {
+            background: rgba(0, 229, 255, 0.1);
+            color: var(--neon-blue);
+            border: 1px solid rgba(0, 229, 255, 0.25);
+        }
+
+        .suit-badge.low {
+            background: rgba(255, 0, 127, 0.1);
+            color: var(--neon-pink);
+            border: 1px solid rgba(255, 0, 127, 0.25);
+        }
+
+        /* Meter bar styles */
+        .meter-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .meter-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .meter-bar-outer {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .meter-bar-inner {
+            height: 100%;
+            border-radius: 10px;
+            width: 0%; /* Dynamic */
+            transition: width 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .dry-meter .meter-bar-inner {
+            background: linear-gradient(90deg, #00c6ff, var(--neon-blue));
+            box-shadow: var(--blue-glow);
+        }
+
+        .oily-meter .meter-bar-inner {
+            background: linear-gradient(90deg, #00f2fe, var(--neon-emerald));
+            box-shadow: var(--emerald-glow);
+        }
+
+        .suit-rationale {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            background: rgba(5, 9, 20, 0.3);
+            padding: 1rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        /* 3. Overall Verdict */
+        .verdict-box {
+            background: linear-gradient(135deg, rgba(13, 23, 42, 0.8), rgba(20, 10, 42, 0.6));
+            border: 1px solid rgba(177, 0, 255, 0.15);
+            border-radius: 20px;
+            padding: 1.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            box-shadow: inset 0 0 20px rgba(177, 0, 255, 0.05);
+        }
+
+        .verdict-header {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--neon-purple);
+            text-shadow: var(--purple-glow);
+        }
+
+        .verdict-text {
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* Footer styling */
+        footer {
+            margin-top: 3rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 1.5rem;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        footer span {
+            color: var(--neon-emerald);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- Header -->
+        <header>
+            <div class="logo-area">
+                <h1><i data-lucide="flask-conical"></i> CHEM-DERMA INSIGHT</h1>
+                <p>화장품 성분 분자 구조식 기반 피부 타입별 정밀 매커니즘 분석기</p>
+            </div>
+            <div class="header-meta">
+                SYSTEM STATUS: <span>ACTIVE</span>
+            </div>
+        </header>
+
+        <!-- Main Dashboard -->
+        <main class="dashboard-grid">
+            
+            <!-- Left Side: Input Controls -->
+            <div class="glass-panel panel-input">
+                <div class="panel-header">
+                    <h3 class="panel-title"><i data-lucide="scan-line"></i> 성분표 인식 및 입력</h3>
+                </div>
+
+                <div class="scanner-zone">
+                    <!-- Preset Selection (Instant Demo) -->
+                    <div class="presets-section">
+                        <div class="presets-title"><i data-lucide="sparkles"></i> 분석 체험 프리셋 (Preset)</div>
+                        <div class="presets-grid">
+                            <button type="button" class="preset-card" onclick="loadPreset('oily_gel')">
+                                <h5>🧴 트러블 클리어 젤</h5>
+                                <p>Salicylic Acid, Niacinamide, Tea Tree, Water</p>
+                            </button>
+                            <button type="button" class="preset-card" onclick="loadPreset('dry_cream')">
+                                <h5>🧴 고보습 리페어 크림</h5>
+                                <p>Ceramide NP, Squalane, Glycerin, Water</p>
+                            </button>
+                            <button type="button" class="preset-card" onclick="loadPreset('hydra_toner')">
+                                <h5>🧴 히알루론 수분 토너</h5>
+                                <p>Sodium Hyaluronate, Panthenol, Butylene Glycol</p>
+                            </button>
+                            <button type="button" class="preset-card" onclick="loadPreset('typo_sample')">
+                                <h5>⚠️ 오타 보정 테스트</h5>
+                                <p>Glyce rin, salicy-lic, water (줄바꿈/오타)</p>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- File Uploader / Drag Zone -->
+                    <div class="dropzone" id="dropzone" onclick="triggerFileInput()">
+                        <i data-lucide="image-plus" id="upload-icon"></i>
+                        <div class="dropzone-text">
+                            <h4 id="upload-main-text">성분표 사진 업로드</h4>
+                            <p id="upload-sub-text">여기로 드래그 앤 드롭하거나 클릭하여 파일 선택</p>
+                        </div>
+                        <input type="file" id="file-input" accept="image/*" style="display: none;" onchange="handleFileSelect(event)">
+                    </div>
+
+                    <!-- WebRTC Camera Stream (Hidden by default) -->
+                    <div class="camera-container" id="camera-container">
+                        <div class="scan-line" id="scan-line"></div>
+                        <video id="webcam" autoplay playsinline></video>
+                        <canvas id="capture-canvas" style="display: none;"></canvas>
+                    </div>
+
+                    <!-- Camera Control Button -->
+                    <div class="camera-btn-group">
+                        <button type="button" class="btn btn-secondary btn-full" id="camera-toggle-btn" onclick="toggleCamera()">
+                            <i data-lucide="camera"></i> 실시간 카메라 켜기
+                        </button>
+                        <button type="button" class="btn btn-primary" id="capture-btn" onclick="capturePhoto()" style="display: none;">
+                            <i data-lucide="aperture"></i> 캡처
+                        </button>
+                    </div>
+
+                    <!-- Selected Image Preview -->
+                    <div class="preview-container" id="preview-container">
+                        <button type="button" class="preview-remove" onclick="clearPreview()" title="이미지 삭제">
+                            <i data-lucide="x"></i>
+                        </button>
+                        <img id="preview-img" src="#" alt="선택된 이미지 미리보기">
+                    </div>
+
+                    <!-- OCR Trigger Button -->
+                    <button type="button" class="btn btn-primary btn-full" id="analyze-btn" onclick="startOCRAnalysis()" disabled>
+                        <i data-lucide="play"></i> 화학 물질 인식 및 피부 매커니즘 분석 시작
+                    </button>
+
+                    <!-- Real-time OCR Terminal Output -->
+                    <div class="terminal-console" id="terminal-console">
+                        <div class="terminal-header">
+                            <span>🧪 ANALYSIS LOG</span>
+                            <span id="terminal-time">00:00:00</span>
+                        </div>
+                        <div class="terminal-log system">[SYSTEM] Ready. Select a preset or upload an image to begin.</div>
+                    </div>
+
+                    <!-- Interactive Paste Text Input Fallback -->
+                    <div class="text-input-section">
+                        <details id="details-text-input">
+                            <summary><i data-lucide="keyboard"></i> 텍스트로 직접 입력하기 (Fallback)</summary>
+                            <div class="textarea-container">
+                                <textarea class="textarea-custom" id="text-paste-input" placeholder="여기에 화장품 성분명들을 쉼표(,) 등으로 나열하여 직접 입력해 보세요. 오타가 포함되어도 자동 감지 보정됩니다.&#10;예: Water, Glyce rin, salicy-lic acid..." oninput="handleTextPasteInput()"></textarea>
+                            </div>
+                        </details>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Right Side: Analysis Output Report -->
+            <div class="glass-panel panel-output">
+                
+                <!-- Standing state placeholder -->
+                <div class="placeholder-container" id="report-placeholder">
+                    <i data-lucide="flask-conical" class="placeholder-icon"></i>
+                    <h3>분석 데이터 대기 중</h3>
+                    <p>왼쪽 패널에서 성분표 이미지를 스캔하거나, 샘플 프리셋을 선택하여 화학 분석 리포트를 확인해 보세요.</p>
+                </div>
+
+                <!-- Live Chemistry Report -->
+                <div class="report-container" id="report-container">
+                    
+                    <div class="panel-header">
+                        <h3 class="panel-title output-title"><i data-lucide="scroll-text"></i> 화장품 성분 이미지 화학 분석 리포트</h3>
+                    </div>
+
+                    <!-- 0. OCR Result Badges -->
+                    <div class="report-section">
+                        <div class="section-title"><i data-lucide="cpu"></i> 0. OCR 인식 및 자동 보정 성분 리스트</div>
+                        <div class="ingredient-tags" id="report-tag-list">
+                            <!-- Dynamically Generated tags -->
+                        </div>
+                    </div>
+
+                    <!-- 1. Molecular Card Grid -->
+                    <div class="report-section">
+                        <div class="section-title purple"><i data-lucide="atom"></i> 1. 핵심 검출 성분의 분자 구조 분석</div>
+                        <div class="chemical-cards-grid" id="report-chem-cards">
+                            <!-- Dynamically Generated molecular cards -->
+                        </div>
+                    </div>
+
+                    <!-- 2. Skin Type Suitability Meters -->
+                    <div class="report-section">
+                        <div class="section-title blue"><i data-lucide="activity"></i> 2. 피부 타입별 적합성 판정</div>
+                        <div class="suitability-grid">
+                            
+                            <!-- Dry Skin -->
+                            <div class="suit-card dry-meter">
+                                <div class="suit-card-header">
+                                    <span class="suit-type"><i data-lucide="droplet" style="color: var(--neon-blue);"></i> 건성 피부 (Dry)</span>
+                                    <span class="suit-badge" id="dry-suit-badge">Medium</span>
+                                </div>
+                                <div class="meter-container">
+                                    <div class="meter-label">
+                                        <span>수소결합 및 유분막 장벽 강도</span>
+                                        <span id="dry-suit-percent">0%</span>
+                                    </div>
+                                    <div class="meter-bar-outer">
+                                        <div class="meter-bar-inner" id="dry-suit-bar"></div>
+                                    </div>
+                                </div>
+                                <div class="suit-rationale" id="dry-rationale">
+                                    건성 피부 분석 근거가 출력됩니다.
+                                </div>
+                            </div>
+
+                            <!-- Oily Skin -->
+                            <div class="suit-card oily-meter">
+                                <div class="suit-card-header">
+                                    <span class="suit-type"><i data-lucide="flame" style="color: var(--neon-emerald);"></i> 지성 피부 (Oily)</span>
+                                    <span class="suit-badge" id="oily-suit-badge">Medium</span>
+                                </div>
+                                <div class="meter-container">
+                                    <div class="meter-label">
+                                        <span>친유성 피지 용해 및 pH 완충력</span>
+                                        <span id="oily-suit-percent">0%</span>
+                                    </div>
+                                    <div class="meter-bar-outer">
+                                        <div class="meter-bar-inner" id="oily-suit-bar"></div>
+                                    </div>
+                                </div>
+                                <div class="suit-rationale" id="oily-rationale">
+                                    지성 피부 분석 근거가 출력됩니다.
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- 3. Overall Verdict -->
+                    <div class="verdict-box">
+                        <div class="verdict-header">
+                            <i data-lucide="check-circle-2"></i> 3. 화학적 총평 및 추천
+                        </div>
+                        <div class="verdict-text" id="verdict-text-box">
+                            총평이 출력됩니다.
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </main>
+
+        <!-- Footer -->
+        <footer>
+            <p>© 2026 CHEM-DERMA INSIGHT. Powered by <span>Tesseract.js</span> & <span>Organic Chemistry Engine</span></p>
+        </footer>
+
+    </div>
+
+    <!-- JavaScript logic -->
+    <script>
+        // Core Chemistry Database (Exact formula & mechanism details)
+        const INGREDIENT_DB = [
+            {
+                id: "salicylic_acid",
+                names: ["salicylicacid", "salicylic", "살리실산", "바하", "bha", "salicyl", "salicy-lic"],
+                displayName: "Salicylic Acid (살리실산/BHA)",
+                formula: "C7H6O3",
+                structure: "카르복실기(-COOH)와 하이드록시기(-OH)가 인접한 벤젠 고리(Benzene ring) 구조",
+                mechanism: "친유성(Lipophilic) 벤젠 고리 작용기가 발달하여 모공 속 비극성 지질 장벽을 손쉽게 통과합니다. 모공 내부에서 피지를 녹여내고 막힌 모공을 개방해 지성 및 트러블성 피부에 탁월합니다.",
+                dryEffect: -15, 
+                oilyEffect: 45,  
+                type: "lipophilic",
+                displayType: "Lipophilic (친유성 피지 용해)",
+                skinClass: "lipophilic"
+            },
+            {
+                id: "glycerin",
+                names: ["glycerin", "glycerine", "글리세린", "글리세롤", "glycerol", "glyce rin"],
+                displayName: "Glycerin (글리세린)",
+                formula: "C3H8O3",
+                structure: "3개의 탄소 사슬에 각각 하이드록시기(-OH)가 결합한 폴리올 구조",
+                mechanism: "분자 구조 내 3개의 하이드록시기(-OH)가 다량 존재하여 물 분자(H2O)와 강력한 친수성 수소 결합(Hydrogen Bonding)을 형성합니다. 강력한 흡습성(Humectant)으로 피부 내 수분을 보유합니다.",
+                dryEffect: 40,
+                oilyEffect: 10,
+                type: "humectant",
+                displayType: "Humectant (친수성 흡습제)",
+                skinClass: "humectant"
+            },
+            {
+                id: "butylene_glycol",
+                names: ["butyleneglycol", "부틸렌글라이콜", "butylene glycol", "butylene", "glycol", "부틸렌글리콜"],
+                displayName: "Butylene Glycol (부틸렌글라이콜)",
+                formula: "C4H10O2",
+                structure: "4개의 탄소 사슬에 2개의 하이드록시기(-OH)가 결합한 이가 알코올 구조",
+                mechanism: "2개의 친수성 하이드록시기가 양전하 분극을 유도하여 수소 결합을 형성함으로써 피부 표면에 촉촉한 수분 유지 및 부드러운 텍스처 장벽을 구현합니다.",
+                dryEffect: 25,
+                oilyEffect: 10,
+                type: "humectant",
+                displayType: "Humectant (친수성 흡습제)",
+                skinClass: "humectant"
+            },
+            {
+                id: "niacinamide",
+                names: ["niacinamide", "나이아신아마이드", "vitaminb3", "niacin", "나이아신"],
+                displayName: "Niacinamide (나이아신아마이드)",
+                formula: "C6H6N2O",
+                structure: "피리딘 링(Pyridine ring) 구조에 아마이드기(Amide group)가 결합된 형태",
+                mechanism: "피지 분비 세포의 지질(Sebum) 합성 경로를 억제하여 모공 내 번들거림을 줄이고, 염증 전구 물질의 활성을 방지하여 트러블 피부 장벽을 조절합니다.",
+                dryEffect: 15,
+                oilyEffect: 35,
+                type: "seboregulator",
+                displayType: "Seboregulator (피지 조절제)",
+                skinClass: "lipophilic"
+            },
+            {
+                id: "ceramide",
+                names: ["ceramide", "ceramide np", "세라마이드", "세라마이드엔피", "ceramidenp", "세라마이드np"],
+                displayName: "Ceramide NP (세라마이드 NP)",
+                formula: "C34H67NO3",
+                structure: "스핑고이드 기본 골격에 긴 불포화/포화 지방산(지방족 탄화수소 사슬)이 연결된 구조",
+                mechanism: "매우 긴 탄소-수소 사슬(Hydrocarbon chain)을 지니고 있어 분자 간 분산력(Van der Waals)을 바탕으로 조밀한 유분 보습막(Occlusive)을 형성합니다. 이를 통해 경피 수분 손실(TEWL)을 물리적으로 차단합니다.",
+                dryEffect: 40,
+                oilyEffect: 5,
+                type: "occlusive",
+                displayType: "Occlusive (수분 증발 차단제)",
+                skinClass: "occlusive"
+            },
+            {
+                id: "squalane",
+                names: ["squalane", "스쿠알란", "squalene", "스쿠알렌", "스쿠알란오일"],
+                displayName: "Squalane (스쿠알란)",
+                formula: "C30H62",
+                structure: "가지가 발달한 포화 탄화수소(Saturated Hydrocarbon) 사슬 구조",
+                mechanism: "피부 천연 장벽 피지 성분과 구조적으로 매우 높은 유사성을 지닙니다. 비극성 탄화수소 사슬이 분산력에 힘입어 피부 표면에 고른 밀착 유분막을 생성하고 수분 증발을 방지합니다.",
+                dryEffect: 35,
+                oilyEffect: 5,
+                type: "occlusive",
+                displayType: "Occlusive (수분 증발 차단제)",
+                skinClass: "occlusive"
+            },
+            {
+                id: "sodium_hyaluronate",
+                names: ["sodiumhyaluronate", "소듐하이알루로네이트", "hyaluronicacid", "히알루론산", "hyaluronate", "소듐하이알루로네이트액"],
+                displayName: "Sodium Hyaluronate (소듐하이알루로네이트)",
+                formula: "(C14H20NNaO11)n",
+                structure: "N-아세틸글루코사민과 D-글루쿠론산이 반복 결합된 초고분자 다당류 구조",
+                mechanism: "폴리머 사슬에 광범위하게 노출된 다수의 카르복실기 및 하이드록시기가 분자 내에 막대한 양의 배위 수소 결합수(Water of hydration)를 고정하여 가두는 강력한 천연 수분 젤 구조를 만듭니다.",
+                dryEffect: 45,
+                oilyEffect: 15,
+                type: "humectant",
+                displayType: "Humectant (친수성 흡습제)",
+                skinClass: "humectant"
+            },
+            {
+                id: "tea_tree",
+                names: ["teatree", "teatreeoil", "티트리", "티트리잎오일", "terpinen", "terpinen4ol", "테르피넨", "테르피넨-4-올"],
+                displayName: "Tea Tree Oil / Terpinen-4-ol (티트리잎오일)",
+                formula: "C10H18O",
+                structure: "불포화 사이클로헥센 링에 알코올기를 지닌 모노테르펜 알코올 구조",
+                mechanism: "친유성 성질을 띠고 있어 박테리아(C. acnes 등) 세포막의 지질 이중층을 통과하여 세포막 구조를 물리적으로 파괴하고 삼투압을 붕괴시켜 항균 작용을 수행합니다.",
+                dryEffect: 0,
+                oilyEffect: 35,
+                type: "antibacterial",
+                displayType: "Antibacterial (박테리아 세포막 파괴)",
+                skinClass: "antibacterial"
+            },
+            {
+                id: "citric_acid",
+                names: ["citricacid", "시트릭애씨드", "구연산", "citric", "구연산나트륨"],
+                displayName: "Citric Acid (시트릭애씨드)",
+                formula: "C6H8O7",
+                structure: "3개의 카르복실기(-COOH)를 가진 트리카르복실산(Tricarboxylic acid) 구조",
+                mechanism: "약산성 유기산으로서 수소 이온 농도를 조절하는 완충계(Buffer) 역할을 하여, 지성 피부 표면의 pH 불균형(pH 상승으로 인한 유해균 증식)을 억제하고 이상적인 약산성 상태를 유지시킵니다.",
+                dryEffect: 5,
+                oilyEffect: 20,
+                type: "buffer",
+                displayType: "pH Buffer (유기산 및 pH 완충제)",
+                skinClass: "buffer"
+            },
+            {
+                id: "lactic_acid",
+                names: ["lacticacid", "락틱애씨드", "젖산", "lactic", "락틱에씨드"],
+                displayName: "Lactic Acid (락틱애씨드)",
+                formula: "C3H6O3",
+                structure: "알파 위치에 하이드록시기를 가진 모노카르복실산(Alpha-hydroxy acid) 구조",
+                mechanism: "수소 이온(H+) 해리를 통해 피부 각질 세포 간 이온 결합을 파괴하여 원활한 피지 배출 및 각질 탈락을 유도하고, 피부 장벽 표면의 유기산 완충 역할을 합니다.",
+                dryEffect: 10,
+                oilyEffect: 20,
+                type: "buffer",
+                displayType: "pH Buffer (유기산 및 pH 완충제)",
+                skinClass: "buffer"
+            },
+            {
+                id: "water",
+                names: ["water", "purifiedwater", "정제수", "aqua", "물"],
+                displayName: "Water (정제수)",
+                formula: "H2O",
+                structure: "굽은형 분자 구조를 가지는 강한 극성 용매",
+                mechanism: "화장품 제형의 기본 매질(Vehicle)로 작용하며, 수용성 성분들을 분해해 피부 침투를 돕고 기초적인 수분 환경을 공급합니다.",
+                dryEffect: 10,
+                oilyEffect: 10,
+                type: "vehicle",
+                displayType: "Vehicle (기본 용매)",
+                skinClass: "humectant"
+            }
+        ];
+
+        // Preset data for testing without files
+        const PRESETS = {
+            oily_gel: "Water, Salicylic Acid, Niacinamide, Tea Tree Leaf Oil, Citric Acid, Phenoxyethanol",
+            dry_cream: "Water, Glycerin, Ceramide NP, Squalane, Butylene Glycol, Caprylic/Capric Triglyceride",
+            hydra_toner: "Water, Sodium Hyaluronate, Panthenol, Butylene Glycol, Glycerin, 1,2-Hexanediol",
+            typo_sample: "Wate r, Glyce rin, salicy-lic a cid, Niacin amide, Te a Tree Oil, ceramid np"
+        };
+
+        // Active State Variables
+        let webcamStream = null;
+        let selectedFile = null;
+        let inputMode = "none"; // 'file', 'camera', 'preset', 'text'
+        let ocrProgress = 0;
+
+        // Initialize Lucide Icons
+        document.addEventListener("DOMContentLoaded", () => {
+            lucide.createIcons();
+            updateTerminalTime();
+            setInterval(updateTerminalTime, 1000);
+        });
+
+        function updateTerminalTime() {
+            const timeSpan = document.getElementById("terminal-time");
+            if (timeSpan) {
+                const now = new Date();
+                timeSpan.innerText = now.toTimeString().split(' ')[0];
+            }
+        }
+
+        function logToTerminal(message, type = "system") {
+            const consoleBox = document.getElementById("terminal-console");
+            const logLine = document.createElement("div");
+            logLine.className = `terminal-log ${type}`;
+            
+            const now = new Date();
+            const timeStr = `[${now.toTimeString().split(' ')[0]}]`;
+            
+            logLine.innerText = `${timeStr} ${message}`;
+            consoleBox.appendChild(logLine);
+            consoleBox.scrollTop = consoleBox.scrollHeight;
+        }
+
+        // Trigger input file selector
+        function triggerFileInput() {
+            if (webcamStream) {
+                toggleCamera(); // turn off camera if open
+            }
+            document.getElementById("file-input").click();
+        }
+
+        // Handle File Drag & Drop
+        const dropzone = document.getElementById("dropzone");
+        
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropzone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropzone.classList.add('dragover');
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropzone.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropzone.classList.remove('dragover');
+            }, false);
+        });
+
+        dropzone.addEventListener('drop', (e) => {
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        function handleFileSelect(e) {
+            const files = e.target.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        }
+
+        function handleFile(file) {
+            if (!file.type.startsWith('image/')) {
+                logToTerminal("ERROR: 이미지가 아닌 파일 형식이 업로드되었습니다.", "warning");
+                alert("이미지 파일만 업로드할 수 있습니다.");
+                return;
+            }
+            
+            selectedFile = file;
+            inputMode = "file";
+            
+            // Render Preview
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const previewContainer = document.getElementById("preview-container");
+                const previewImg = document.getElementById("preview-img");
+                previewImg.src = e.target.result;
+                previewContainer.style.display = "block";
+                
+                // Hide camera zone
+                document.getElementById("camera-container").style.display = "none";
+                
+                // Update dropzone styling
+                document.getElementById("upload-icon").style.color = "var(--neon-emerald)";
+                document.getElementById("upload-main-text").innerText = "사진 업로드 완료";
+                document.getElementById("upload-sub-text").innerText = `${file.name} (${Math.round(file.size / 1024)} KB)`;
+                
+                // Clear any preset actives
+                clearPresetActives();
+                
+                // Enable Analyze button
+                document.getElementById("analyze-btn").disabled = false;
+                logToTerminal(`[FILE] 이미지 로드 성공: ${file.name}`, "system");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearPreview() {
+            selectedFile = null;
+            document.getElementById("file-input").value = "";
+            document.getElementById("preview-container").style.display = "none";
+            document.getElementById("preview-img").src = "#";
+            
+            document.getElementById("upload-icon").style.color = "var(--text-secondary)";
+            document.getElementById("upload-main-text").innerText = "성분표 사진 업로드";
+            document.getElementById("upload-sub-text").innerText = "여기로 드래그 앤 드롭하거나 클릭하여 파일 선택";
+            
+            document.getElementById("analyze-btn").disabled = true;
+            inputMode = "none";
+            logToTerminal("[SYSTEM] 업로드된 이미지가 제거되었습니다.", "system");
+        }
+
+        // WebRTC Webcam Camera stream integration
+        async function toggleCamera() {
+            const cameraContainer = document.getElementById("camera-container");
+            const webcamVideo = document.getElementById("webcam");
+            const toggleBtn = document.getElementById("camera-toggle-btn");
+            const captureBtn = document.getElementById("capture-btn");
+            const scanLine = document.getElementById("scan-line");
+
+            if (webcamStream) {
+                // Turn off camera
+                const tracks = webcamStream.getTracks();
+                tracks.forEach(track => track.stop());
+                webcamVideo.srcObject = null;
+                webcamStream = null;
+                
+                cameraContainer.style.display = "none";
+                scanLine.style.display = "none";
+                captureBtn.style.display = "none";
+                toggleBtn.innerHTML = '<i data-lucide="camera"></i> 실시간 카메라 켜기';
+                toggleBtn.className = "btn btn-secondary btn-full";
+                
+                logToTerminal("[CAMERA] 카메라 스트림 비활성화.", "system");
+                lucide.createIcons();
+            } else {
+                // Clear previous file previews
+                if (selectedFile) {
+                    clearPreview();
+                }
+                
+                try {
+                    logToTerminal("[CAMERA] 사용자 카메라 장치 권한 요청 중...", "system");
+                    webcamStream = await navigator.mediaDevices.getUserMedia({ 
+                        video: { facingMode: "environment" }, // Prioritize back camera for ingredients
+                        audio: false 
+                    });
+                    
+                    webcamVideo.srcObject = webcamStream;
+                    cameraContainer.style.display = "flex";
+                    scanLine.style.display = "block";
+                    captureBtn.style.display = "flex";
+                    
+                    toggleBtn.innerHTML = '<i data-lucide="video-off"></i> 카메라 끄기';
+                    toggleBtn.className = "btn btn-danger btn-full";
+                    
+                    inputMode = "camera";
+                    logToTerminal("[CAMERA] 카메라 연결 완료. 성분표에 카메라를 맞추고 캡처하십시오.", "success");
+                    lucide.createIcons();
+                } catch (err) {
+                    logToTerminal(`[ERROR] 카메라 연동 실패: ${err.message}`, "warning");
+                    alert("카메라 스트림에 액세스할 수 없습니다. 대신 성분표 사진을 직접 업로드해 주세요.");
+                }
+            }
+        }
+
+        // Capture photo from video stream
+        function capturePhoto() {
+            if (!webcamStream) return;
+            
+            const video = document.getElementById("webcam");
+            const canvas = document.getElementById("capture-canvas");
+            const ctx = canvas.getContext("2d");
+            
+            // Set canvas size equal to video stream size
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            
+            // Draw frame on canvas (mirrored horizontally back to normal since we mirror video in styling)
+            ctx.translate(canvas.width, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            // Convert to DataURL and set as file
+            const dataUrl = canvas.toDataURL("image/jpeg");
+            
+            // Turn off camera
+            toggleCamera();
+            
+            // Show Preview
+            const previewContainer = document.getElementById("preview-container");
+            const previewImg = document.getElementById("preview-img");
+            previewImg.src = dataUrl;
+            previewContainer.style.display = "block";
+            
+            // Convert dataurl to blob to simulate selectedFile
+            fetch(dataUrl)
+                .then(res => res.blob())
+                .then(blob => {
+                    selectedFile = new File([blob], "camera_capture.jpg", { type: "image/jpeg" });
+                    document.getElementById("upload-main-text").innerText = "카메라 촬영 이미지 로드됨";
+                    document.getElementById("upload-sub-text").innerText = "촬영된 이미지를 분석할 수 있습니다.";
+                    document.getElementById("analyze-btn").disabled = false;
+                    logToTerminal("[CAMERA] 사진 캡처 및 이미지 로드 성공.", "success");
+                });
+        }
+
+        // Preset button loader
+        function loadPreset(key) {
+            if (webcamStream) {
+                toggleCamera(); // turn off camera
+            }
+            if (selectedFile) {
+                clearPreview();
+            }
+            
+            clearPresetActives();
+            
+            // Set current preset active style
+            const presetCards = document.querySelectorAll(".preset-card");
+            presetCards.forEach(card => {
+                if (card.getAttribute("onclick").includes(key)) {
+                    card.classList.add("active");
+                }
+            });
+            
+            const presetText = PRESETS[key];
+            document.getElementById("text-paste-input").value = presetText;
+            document.getElementById("details-text-input").open = true;
+            
+            inputMode = "preset";
+            document.getElementById("analyze-btn").disabled = false;
+            
+            logToTerminal(`[PRESET] '${key}' 프리셋 텍스트 로드 완료.`, "system");
+        }
+
+        function clearPresetActives() {
+            document.querySelectorAll(".preset-card").forEach(card => card.classList.remove("active"));
+        }
+
+        // Text Paste manual input handler
+        function handleTextPasteInput() {
+            const pasteVal = document.getElementById("text-paste-input").value.trim();
+            if (pasteVal.length > 5) {
+                inputMode = "text";
+                document.getElementById("analyze-btn").disabled = false;
+                clearPresetActives();
+            } else {
+                document.getElementById("analyze-btn").disabled = true;
+            }
+        }
+
+        // Typo correction engine (Fuzzy matching using clean strings and Levenshtein distance)
+        function getLevenshteinDistance(a, b) {
+            const tmp = [];
+            let i, j;
+            if (a.length === 0) return b.length;
+            if (b.length === 0) return a.length;
+            for (i = 0; i <= a.length; i++) tmp[i] = [i];
+            for (j = 0; j <= b.length; j++) tmp[0][j] = j;
+            for (i = 1; i <= a.length; i++) {
+                for (j = 1; j <= b.length; j++) {
+                    tmp[i][j] = Math.min(
+                        tmp[i - 1][j] + 1,
+                        tmp[i][j - 1] + 1,
+                        tmp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)
+                    );
+                }
+            }
+            return tmp[a.length][b.length];
+        }
+
+        function sanitizeAndCorrectIngredients(rawText) {
+            logToTerminal("[ENGINE] 화학 성분표 자동 보정 및 파싱 알고리즘 시작...", "system");
+            
+            // Clean characters, split by commas, dots, slashes
+            const rawTokens = rawText.split(/[,.\n\/·•+]/);
+            const detectedIngredients = [];
+            const debugLogList = [];
+            
+            rawTokens.forEach(token => {
+                const trimmed = token.trim();
+                if (trimmed.length < 2) return;
+                
+                // Remove whitespaces and special characters for strict matching
+                const cleanToken = trimmed.toLowerCase().replace(/[^a-z0-9ㄱ-ㅎㅏ-ㅣ가-힣]/g, '');
+                if (cleanToken.length < 2) return;
+                
+                let bestMatch = null;
+                let minDistance = 999;
+                let matchType = "none";
+                
+                // Compare with all database ingredients
+                for (const dbItem of INGREDIENT_DB) {
+                    for (const dbName of dbItem.names) {
+                        const cleanDbName = dbName.toLowerCase().replace(/[^a-z0-9ㄱ-ㅎㅏ-ㅣ가-힣]/g, '');
+                        
+                        // Scenario 1: Exact matches or contains substring (for long chemical terms)
+                        if (cleanToken === cleanDbName) {
+                            bestMatch = dbItem;
+                            matchType = "exact";
+                            break;
+                        }
+                        
+                        if (cleanToken.length >= 4 && cleanDbName.length >= 4) {
+                            if (cleanToken.includes(cleanDbName) || cleanDbName.includes(cleanToken)) {
+                                bestMatch = dbItem;
+                                matchType = "substring";
+                                break;
+                            }
+                        }
+                        
+                        // Scenario 2: Levenshtein distance matching (fuzzy matching)
+                        const maxAllowedEdits = Math.max(1, Math.floor(cleanDbName.length * 0.35)); // Allow up to 35% typos
+                        const dist = getLevenshteinDistance(cleanToken, cleanDbName);
+                        if (dist <= maxAllowedEdits && dist < minDistance) {
+                            minDistance = dist;
+                            bestMatch = dbItem;
+                            matchType = "fuzzy";
+                        }
+                    }
+                    if (matchType === "exact" || matchType === "substring") break;
+                }
+                
+                if (bestMatch) {
+                    // Check if already detected to avoid duplicates
+                    if (!detectedIngredients.some(item => item.dbItem.id === bestMatch.id)) {
+                        detectedIngredients.push({
+                            dbItem: bestMatch,
+                            rawMatched: trimmed,
+                            corrected: bestMatch.displayName,
+                            isCorrected: (matchType === "fuzzy" || matchType === "substring") && (trimmed.toLowerCase() !== bestMatch.displayName.toLowerCase())
+                        });
+                        
+                        if (matchType === "exact") {
+                            debugLogList.push(`[정밀 일치] "${trimmed}" -> ${bestMatch.displayName} 감지`);
+                        } else {
+                            debugLogList.push(`[유사 보정] "${trimmed}" -> ${bestMatch.displayName} 보정 완료`);
+                        }
+                    }
+                } else {
+                    // For non-matched generic ingredients, add them as unidentified generic compounds
+                    // Simple cleaning of raw term
+                    if (trimmed.length > 2 && trimmed.length < 30) {
+                        detectedIngredients.push({
+                            dbItem: {
+                                id: "generic_" + Math.random().toString(36).substring(2, 7),
+                                displayName: trimmed,
+                                formula: "N/A",
+                                structure: "미정량 천연 혼합물 또는 미기재 성분",
+                                mechanism: "피부 연화 및 제형 조절 보조 성분입니다.",
+                                dryEffect: 5,
+                                oilyEffect: 5,
+                                type: "generic",
+                                displayType: "Additive (보조성분)",
+                                skinClass: "generic"
+                            },
+                            rawMatched: trimmed,
+                            corrected: trimmed,
+                            isCorrected: false
+                        });
+                    }
+                }
+            });
+            
+            // Print top 3 corrections in terminal
+            debugLogList.slice(0, 4).forEach(logMsg => logToTerminal(logMsg, "system"));
+            if (debugLogList.length > 4) {
+                logToTerminal(`[ENGINE] 외 ${debugLogList.length - 4}건의 분자 매핑 및 오타 보정이 완료되었습니다.`, "success");
+            }
+            
+            return detectedIngredients;
+        }
+
+        // Tesseract.js Browser-side OCR Scanner trigger
+        function startOCRAnalysis() {
+            const analyzeBtn = document.getElementById("analyze-btn");
+            const placeholder = document.getElementById("report-placeholder");
+            const reportContainer = document.getElementById("report-container");
+            
+            analyzeBtn.disabled = true;
+            placeholder.style.display = "flex";
+            reportContainer.style.display = "none";
+            
+            logToTerminal("[SYSTEM] 화장품 성분 분석 작업을 시작합니다...", "system");
+            
+            if (inputMode === "preset" || inputMode === "text") {
+                // Direct text simulation
+                const text = document.getElementById("text-paste-input").value;
+                logToTerminal("[INPUT] 텍스트 입력을 직접 분석합니다.", "system");
+                setTimeout(() => {
+                    const parsed = sanitizeAndCorrectIngredients(text);
+                    renderReport(parsed);
+                    analyzeBtn.disabled = false;
+                }, 800);
+            } else if (inputMode === "file" || inputMode === "camera") {
+                // Actual OCR using Tesseract.js
+                if (!selectedFile) {
+                    logToTerminal("ERROR: 분석할 이미지가 없습니다.", "warning");
+                    analyzeBtn.disabled = false;
+                    return;
+                }
+                
+                logToTerminal("[OCR] Tesseract.js 워커 로딩 중...", "system");
+                
+                // Show local loading simulation UI
+                const progressZone = document.createElement("div");
+                progressZone.id = "local-spinner-overlay";
+                progressZone.className = "ocr-progress-ring";
+                progressZone.style.display = "flex";
+                
+                progressZone.innerHTML = `
+                    <div class="spinner-ring"></div>
+                    <div style="font-weight: 600; font-size: 1.1rem;" id="local-progress-status">엔진 초기화 중...</div>
+                    <div style="font-size: 0.85rem; color: var(--text-secondary); width: 250px;" id="local-progress-detail">화장품 성분명 OCR 분석 진행 중. 잠시만 기다려 주세요.</div>
+                `;
+                
+                // Insert above analyze button in input zone
+                analyzeBtn.parentNode.insertBefore(progressZone, analyzeBtn);
+                
+                Tesseract.recognize(
+                    selectedFile,
+                    'eng+kor', // Support english and korean
+                    {
+                        logger: m => {
+                            if (m.status === 'loading tesseract core') {
+                                document.getElementById("local-progress-status").innerText = "Tesseract Core 로딩 중...";
+                            } else if (m.status === 'initializing api') {
+                                document.getElementById("local-progress-status").innerText = "API 및 언어 팩 초기화...";
+                            } else if (m.status === 'recognizing text') {
+                                const percent = Math.round(m.progress * 100);
+                                document.getElementById("local-progress-status").innerText = `글자 인식율: ${percent}%`;
+                                logToTerminal(`[OCR] 인식 진행도: ${percent}%`, "progress");
+                            }
+                        }
+                    }
+                ).then(({ data: { text } }) => {
+                    logToTerminal("[OCR] 인식 완료. 원본 텍스트 분석에 진입합니다.", "success");
+                    
+                    // Remove spinner overlay
+                    const overlay = document.getElementById("local-spinner-overlay");
+                    if (overlay) overlay.remove();
+                    
+                    // Process text
+                    const parsed = sanitizeAndCorrectIngredients(text);
+                    renderReport(parsed);
+                    analyzeBtn.disabled = false;
+                }).catch(err => {
+                    logToTerminal(`[OCR ERROR] 글자 인식 도중 실패: ${err.message}`, "warning");
+                    const overlay = document.getElementById("local-spinner-overlay");
+                    if (overlay) overlay.remove();
+                    analyzeBtn.disabled = false;
+                    alert("OCR 텍스트 인식에 실패했습니다. 이미지가 흐리거나 문자 구별이 어렵습니다. 샘플 프리셋을 이용해 보거나, 텍스트 입력을 권장합니다.");
+                });
+            }
+        }
+
+        // Render analysis output report
+        function renderReport(detectedList) {
+            const placeholder = document.getElementById("report-placeholder");
+            const reportContainer = document.getElementById("report-container");
+            
+            placeholder.style.display = "none";
+            reportContainer.style.display = "flex";
+            
+            // 0. Render Badges
+            const tagListContainer = document.getElementById("report-tag-list");
+            tagListContainer.innerHTML = "";
+            
+            if (detectedList.length === 0) {
+                tagListContainer.innerHTML = `<span style="font-size: 0.9rem; color: var(--text-muted);">감지된 화학 성분이 없습니다. 영문/국문 성분표 인식이 가능하도록 이미지를 재업로드해 주세요.</span>`;
+            }
+            
+            detectedList.forEach(item => {
+                const tag = document.createElement("span");
+                tag.className = `ing-tag ${item.dbItem.type !== 'generic' ? 'detected' : ''}`;
+                
+                if (item.isCorrected) {
+                    tag.innerHTML = `${item.dbItem.displayName} <span class="correction-info">${item.rawMatched}</span>`;
+                } else {
+                    tag.innerHTML = item.dbItem.displayName;
+                }
+                tagListContainer.appendChild(tag);
+            });
+            
+            // 1. Render Core Chemical Molecular Cards (Show top 3 influential database ingredients)
+            const cardsContainer = document.getElementById("report-chem-cards");
+            cardsContainer.innerHTML = "";
+            
+            const activeDbIngredients = detectedList.filter(item => item.dbItem.type !== 'generic');
+            
+            if (activeDbIngredients.length === 0) {
+                cardsContainer.innerHTML = `
+                    <div class="chem-card" style="border-style: dashed; text-align: center;">
+                        <span style="color: var(--text-muted);">피부 적합성 평가 모델에 사전 등재된 핵심 화장품 활성 성분이 검출되지 않았습니다.</span>
+                    </div>
+                `;
+            } else {
+                // Show up to 3 components
+                activeDbIngredients.slice(0, 3).forEach(item => {
+                    const db = item.dbItem;
+                    const card = document.createElement("div");
+                    card.className = "chem-card";
+                    card.innerHTML = `
+                        <div class="chem-card-header">
+                            <span class="chem-name">${db.displayName}</span>
+                            <span class="chem-formula">${db.formula}</span>
+                        </div>
+                        <div class="chem-badges">
+                            <span class="chem-badge ${db.skinClass}">${db.displayType}</span>
+                        </div>
+                        <div class="chem-structure">구조 특성: ${db.structure}</div>
+                        <p class="chem-mech">${db.mechanism}</p>
+                    `;
+                    cardsContainer.appendChild(card);
+                });
+            }
+            
+            // 2. Suitability Scoring & Gauges
+            let dryScore = 50; // default medium baseline
+            let oilyScore = 50;
+            
+            let dryRationElements = [];
+            let oilyRationElements = [];
+            
+            activeDbIngredients.forEach(item => {
+                const db = item.dbItem;
+                dryScore += db.dryEffect;
+                oilyScore += db.oilyEffect;
+                
+                if (db.dryEffect > 10) {
+                    dryRationElements.push(`${db.displayName.split(' ')[0]}(수분흡습/장벽형성)`);
+                }
+                if (db.oilyEffect > 15) {
+                    oilyRationElements.push(`${db.displayName.split(' ')[0]}(피지조절/용해)`);
+                }
+            });
+            
+            // Limit scores
+            dryScore = Math.max(10, Math.min(98, dryScore));
+            oilyScore = Math.max(10, Math.min(98, oilyScore));
+            
+            // Display Dry Skin Suitability
+            const dryPercent = document.getElementById("dry-suit-percent");
+            const dryBar = document.getElementById("dry-suit-bar");
+            const dryBadge = document.getElementById("dry-suit-badge");
+            const dryRationale = document.getElementById("dry-rationale");
+            
+            dryPercent.innerText = `${dryScore}%`;
+            dryBar.style.width = `${dryScore}%`;
+            
+            if (dryScore >= 75) {
+                dryBadge.className = "suit-badge high";
+                dryBadge.innerText = "High";
+            } else if (dryScore >= 45) {
+                dryBadge.className = "suit-badge medium";
+                dryBadge.innerText = "Medium";
+            } else {
+                dryBadge.className = "suit-badge low";
+                dryBadge.innerText = "Low";
+            }
+            
+            let dryText = "";
+            if (dryRationElements.length > 0) {
+                dryText = `분자 구조 내에 수소 결합(Hydrogen Bonding) 형성이 탁월한 하이드록시기(-OH)를 다수 보유한 <strong>${dryRationElements.join(", ")}</strong> 성분이 확인됩니다. 물 분자와 강하게 결합하여 피부 내 수분 탈탈을 예방하고 보습막을 조밀하게 덮어 극심한 건조와 각질 들뜸을 막아내기에 매우 적합한 상태입니다.`;
+            } else {
+                dryText = "건성 피부에 유효한 친수성 흡습막 성분(Glycerin 등)이나 경피 수분 손실(TEWL)을 저지할 지방산-스쿠알란 보습막 계열이 풍부하지 않아, 건성 피부의 만성적 오일-수분 장벽 복구 효율이 다소 떨어집니다.";
+            }
+            dryRationale.innerHTML = dryText;
+
+            // Display Oily Skin Suitability
+            const oilyPercent = document.getElementById("oily-suit-percent");
+            const oilyBar = document.getElementById("oily-suit-bar");
+            const oilyBadge = document.getElementById("oily-suit-badge");
+            const oilyRationale = document.getElementById("oily-rationale");
+            
+            oilyPercent.innerText = `${oilyScore}%`;
+            oilyBar.style.width = `${oilyScore}%`;
+            
+            if (oilyScore >= 75) {
+                oilyBadge.className = "suit-badge high";
+                oilyBadge.innerText = "High";
+            } else if (oilyScore >= 45) {
+                oilyBadge.className = "suit-badge medium";
+                oilyBadge.innerText = "Medium";
+            } else {
+                oilyBadge.className = "suit-badge low";
+                oilyBadge.innerText = "Low";
+            }
+            
+            let oilyText = "";
+            if (oilyRationElements.length > 0) {
+                oilyText = `"끼리끼리 녹는(Like dissolves like)" 극성 원리에 근거하여 비극성 피지 결합을 약화시키는 벤젠 고리 작용기가 발달한 <strong>${oilyRationElements.join(", ")}</strong> 등이 확인됩니다. 지성 모공을 막는 굳은 지질 피지를 친유성 작용기로 통과하여 분산시키고, pH를 조절해 박테리아 번식을 억제하는 데 강력한 유효성을 발휘합니다.`;
+            } else {
+                oilyText = "피지 분비를 차단 또는 조절할 수 있는 친유성 각질 용해제(Salicylic Acid 등)나 박테리아 증식 차단 유기산 조합이 발견되지 않습니다. 비극성 오일성 막만 형성될 경우 피지 트러블이 가중될 위험이 있어 지성 적합도는 보수적입니다.";
+            }
+            oilyRationale.innerHTML = oilyText;
+
+            // 3. Verdict
+            const verdictBox = document.getElementById("verdict-text-box");
+            let verdict = "";
+            
+            if (dryScore >= 70 && oilyScore >= 70) {
+                verdict = `이 제품은 <strong>유수분 밸런스가 조화로운 약산성 보습 형태</strong>를 취하고 있습니다. 친수성 하이드록시기 기반 흡습 능력과 친유성 세보레귤레이터 작용기가 균형 있게 혼합되어, 건성 피부의 속건조 해결은 물론 지성 피부의 과도한 산화 피지 활성을 적절히 예방할 수 있는 <strong>복합성(Combination) 추천 제형</strong>으로 정의할 수 있습니다.`;
+            } else if (dryScore >= 70 && oilyScore < 70) {
+                verdict = `본 화장품은 수소 결합 흡습성 분자 구조 및 세라마이드/스쿠알란과 같은 긴 소수성 탄화수소 장벽 형성 성분이 지배적으로 구성된 <strong>고보습 차단형 포뮬러</strong>입니다. 지성 피부의 번들거림을 제어하는 pH 완충 능력이나 모공 친유성 용해력이 상대적으로 결핍되어 있으므로, <strong>건성 및 극건성 피부 타입의 경피 수분 장벽 보강용</strong>으로 강력히 추천됩니다.`;
+            } else if (oilyScore >= 70 && dryScore < 70) {
+                verdict = `이 배합은 친유성 유기 벤젠 고리 화합물 및 피지 조절 물질들이 모공 속 지질을 녹여내며 약산성 유기 완충계를 강화하도록 최적화된 <strong>산뜻한 각질/피지 조절 제형</strong>입니다. 수분 증발을 막아줄 오클루시브 탄소 막이 최소화되어 건성 피부에는 다소 당김이나 일시적 자극을 초래할 수 있으나, <strong>과잉 피지로 인해 트러블과 모공 확장에 직면한 전형적인 지성 피부</strong>에는 완벽히 상응합니다.`;
+            } else {
+                verdict = `검출된 핵심 분자들의 화학적 자극성 및 보습 강도는 보통 수준(Medium)입니다. 극단적인 보습 효과나 강력한 피지 억제 성분 대신, 피부에 큰 마찰 없이 제형을 구성하는 기본 용매 위주로 배합된 <strong>마일드한 기본 스킨케어</strong>로 판단됩니다. 전반적으로 피부 타입에 구애받지 않고 무난하게 도포할 수 있으나, 목적에 맞춘 기능성 집중 케어로는 적합도가 낮을 수 있습니다.`;
+            }
+            verdictBox.innerHTML = verdict;
+            
+            logToTerminal("[REPORT] 화학 및 피부 타입 분석 보고서 출력 완료.", "success");
+        }
+    </script>
+</body>
+</html>
